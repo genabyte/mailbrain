@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="{{ settings.ui_locale }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  {# HTMX inyecta estilos inline para el indicador; app.css ya los define. #}
+  <meta name="htmx-config" content='{"includeIndicatorStyles": false}'>
+  <link rel="icon" href="data:,">
+  <title>{% block title %}{{ t('app.name') }}{% endblock %} · {{ t('app.name') }}</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+  <script src="/static/js/htmx.min.js" defer></script>
+  <script src="/static/js/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">{{ t('a11y.skip') }}</a>
+  <input class="nav-toggle" type="checkbox" id="nav-toggle" aria-label="{{ t('topbar.menu') }}">
+
+  <div class="app-shell">
+    <label class="sidebar-backdrop" for="nav-toggle" aria-hidden="true"></label>
+
+    <aside class="sidebar" aria-label="{{ t('nav.section.main') }}">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg class="icon" aria-hidden="true"><use href="/static/icons/sprite.svg#brain"></use></svg>
+        </div>
+        <div class="brand-text">
+          <strong>{{ t('app.name') }}</strong>
+          <span>{{ t('app.by') }}</span>
+        </div>
+      </div>
+
+      <nav class="side-nav">
+        <p class="nav-heading">{{ t('nav.section.main') }}</p>
+        <a href="/dashboard" class="nav-link {% if active == 'dashboard' %}is-active{% endif %}" {% if active == 'dashboard' %}aria-current="page"{% endif %}>
+          <svg class="icon" aria-hidden="true"><use href="/static/icons/sprite.svg#dashboard"></use></svg>
+          <span>{{ t('nav.dashboard') }}</span>
+        </a>
+        <a href="/inbox" class="nav-link {% if active == 'inbox' %}is-active{% endif %}" {% if active == 'inbox' %}aria-current="page"{% endif %}>
+          <svg class="icon" aria-hidden="true"><use href="/static/icons/sprite.svg#inbox"></use></svg>
+          <span>{{ t('nav.inbox') }}</span>
+          <span class="nav-count">{{ quota.used }}</span>
+        </a>
+        <a href="/categories" class="nav-link {% if active == 'categories' %}is-active{% endif %}" {% if active == 'categories' %}aria-current="page"{% endif %}>
+          <svg class="icon" aria-hidden="true"><use href="/static/icons/sprite.svg#tag"></use></svg>
+          <span>{{ t('nav.categories') }}</span>
+        </a>
+        <a href="/activity" class="nav-link {% if active == 'activity' %}is-active{% endif %}" {% if active == 'activity' %}aria-current="page"{% endif %}>
+          <svg class="icon" aria-hidden="true"><use href="/static/icons/sprite.svg#activity"></use></svg>
+          <span>{{ t('nav.activity') }}</span>
+        </a>
+
+        <p class="nav-heading nav-heading--spaced">{{ t('nav.section.system') }}</p>
+        <a href="/settings" class="nav-link {% if active == 'settings' %}is-active{% endif %}" {% if active == 'settings' %}aria-current="page"{% endif %}>
+          <svg class="icon" aria-hidden="true"><use href="/static/icons/sprite.svg#settings"></use></svg>
+          <span>{{ t('nav.settings') }}</span>
+        </a>
+        <a href="/preflight" class="nav-link {% if active == 'preflight' %}is-active{% endif %}" {% if active == 'preflight' %}aria-current="page"{% endif %}>
+          <svg class="icon" aria-hidden="true"><use href="/static/icons/sprite.svg#shield"></use></svg>
+          <span>{{ t('nav.preflight') }}</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="demo-chip">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          {{ t('app.demo') }}
+        </div>
+        <p>{{ t('topbar.demo_notice') }}</p>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <label class="icon-button menu-button" for="nav-toggle" aria-label="{{ t('topbar.menu') }}">
+          <svg class="icon" aria-hidden="true"><use href="/static/icons/sprite.svg#menu"></use></svg>
+        </label>
+
+        <form class="topbar-search" action="/inbox" method="get" role="search">
+          <svg class="icon" aria-hidden="true"><use href="/static/icons/sprite.svg#search"></use></svg>
+          <input type="search" name="q" placeholder="{{ t('topbar.search_placeholder') }}" aria-label="{{ t('topbar.search_title') }}">
+          <kbd>↵</kbd>
+        </form>
+
+        <div class="topbar-right">
+          {% include "partials/provider_badge.html" %}
+          {% include "partials/quota_badge.html" %}
+        </div>
+      </header>
+
+      <main class="content" id="main-content">
+        {% include "partials/quota_banner.html" %}
+        {% block content %}{% endblock %}
+      </main>
+
+      {% include "partials/toast.html" with context %}
+    </div>
+  </div>
+</body>
+</html>

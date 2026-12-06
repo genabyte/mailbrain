@@ -1,0 +1,35 @@
+# MailBrain — dependencias de la Fase 3 (UI, persistencia y proveedores de IA)
+# Los clientes de correo reales se incorporarán en fases posteriores.
+
+fastapi==0.165.0
+uvicorn==0.54.0
+Jinja2==3.1.6
+pydantic==2.14.4
+pydantic-settings==2.16.3
+python-multipart==0.0.34
+
+# Persistencia local (Fase 2)
+SQLAlchemy==2.1.9
+alembic==1.20.1
+
+# Proveedores de IA (Fase 3): HTTP local/cloud y cifrado de secretos
+httpx==0.28.1
+cryptography==50.0.2
+
+# Correo (Fase 4): IMAP con UID y solo lectura
+imapclient==4.3.0
+
+# Correo (Fase 5): Microsoft Graph con Public Client + PKCE
+msal==1.39.0
+
+# Pruebas (TestClient). httpx2 evita el aviso de deprecación de Starlette >= 1.10.
+pytest==9.2.0
+httpx2==2.16.2
+
+# Calidad de código
+ruff==0.17.6
+pip-audit==2.10.1
+
+# Revisión visual (Fase 7): los binarios de Chromium se instalan con
+# `python -m playwright install chromium`.
+playwright==1.65.2

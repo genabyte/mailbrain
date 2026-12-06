@@ -1,0 +1,7 @@
+{% set label = t('settings.mail.test.' ~ status.code|lower) %}
+{% if status.available %}
+  <span class="provider-badge"><span class="provider-dot"></span>{{ label }}</span>
+{% else %}
+  <span class="provider-badge provider-badge--cloud"><span class="provider-dot"></span>{{ label }}</span>
+{% endif %}
+{{ t('settings.mail.test_result', code=status.code, latency=status.latency_ms) }}

@@ -1,0 +1,9 @@
+<div id="provider-warmup-result" class="notice {% if status.available %}notice--ok{% else %}notice--banner{% endif %}" role="status">
+  {% if status.available %}
+    {{ t('settings.ai.prewarm_ok', latency=status.latency_ms) }}
+  {% elif status.error_code == 'NOT_SUPPORTED' %}
+    {{ t('settings.ai.prewarm_unsupported') }}
+  {% else %}
+    {{ t('settings.ai.prewarm_failed', code=status.error_code or 'UNKNOWN') }}
+  {% endif %}
+</div>

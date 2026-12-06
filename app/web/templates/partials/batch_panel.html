@@ -1,0 +1,69 @@
+{% set status = job.status if job else '' %}
+<div class="batch-panel" role="status" aria-live="polite">
+  {% if error %}
+  <p class="notice notice--banner">{{ t('batch.error.' ~ error) }}</p>
+  {% endif %}
+
+  {% if job %}
+  <div class="batch-panel__head">
+    <strong>{{ t('batch.title') }}</strong>
+    <span class="status status--{{ 'analyzed' if status == 'completed' else ('pending' if job.running else 'error') }}">
+      {{ t('batch.status.' ~ status) }}
+    </span>
+  </div>
+
+  <progress class="progress progress--large" value="{{ job.processed }}" max="{{ job.total or 1 }}">
+    {{ t('batch.progress', processed=job.processed, total=job.total) }}
+  </progress>
+
+  <div class="batch-panel__stats">
+    <span>{{ t('batch.progress', processed=job.processed, total=job.total) }}</span>
+    {% if job.running %}
+    <span>{{ t('batch.current', current=job.current, total=job.total) }}</span>
+    {% else %}
+    <span>{{ t('batch.summary', analyzed=job.analyzed, failed=job.failed, skipped=job.skipped) }}</span>
+    {% endif %}
+  </div>
+
+  {% if status == 'quota_exhausted' %}
+  <p class="muted">{{ t('batch.quota_note') }}</p>
+  {% elif status == 'failed' %}
+  <p class="muted">{{ t('batch.provider_error', code=job.error_code or 'UNKNOWN') }}</p>
+  {% elif job.running %}
+  <p class="muted">{{ t('batch.running_hint') }}</p>
+  {% else %}
+  <p class="muted">{{ t('batch.finished_hint') }}</p>
+  {% endif %}
+
+  <div class="batch-panel__actions">
+    {% if job.status == 'running' %}
+    <button type="button" class="button button--danger button--small"
+            hx-post="/messages/analyze-batch/{{ job.id }}/cancel"
+            hx-target="#batch-panel" hx-swap="innerHTML" hx-disabled-elt="this">
+      {{ t('batch.cancel') }}
+    </button>
+    {% elif job.status == 'cancelling' %}
+    <button type="button" class="button button--danger button--small" disabled>
+      <span class="spinner" aria-hidden="true"></span>
+      {{ t('batch.cancelling') }}
+    </button>
+    {% endif %}
+  </div>
+
+  {% if job.running %}
+  <div hx-get="/messages/analyze-batch/{{ job.id }}"
+       hx-trigger="load delay:1200ms"
+       hx-target="#batch-panel" hx-swap="innerHTML"
+       aria-hidden="true"></div>
+  {% else %}
+  <div hx-get="/inbox/results" hx-trigger="load"
+       hx-include="#inbox-filters"
+       hx-target="#inbox-results" hx-swap="innerHTML"
+       aria-hidden="true"></div>
+  {% endif %}
+  {% endif %}
+
+  {% if oob|default(false) %}
+  {% include "partials/quota_badge.html" %}
+  {% endif %}
+</div>

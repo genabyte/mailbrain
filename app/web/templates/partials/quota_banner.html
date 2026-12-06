@@ -1,0 +1,9 @@
+{% if quota.exhausted %}
+  <div id="quota-banner" class="notice notice--banner notice--quota" role="status" {% if oob|default(false) %}hx-swap-oob="true"{% endif %}>
+    <svg class="icon" aria-hidden="true"><use href="/static/icons/sprite.svg#alert"></use></svg>
+    <span>{{ t('quota.banner_exhausted') }}</span>
+  </div>
+{% else %}
+  {# El destino OOB debe existir siempre; si no, HTMX avisa al analizar. #}
+  <div id="quota-banner" class="is-hidden" {% if oob|default(false) %}hx-swap-oob="true"{% endif %}></div>
+{% endif %}

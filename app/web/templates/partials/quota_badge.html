@@ -1,0 +1,13 @@
+<div id="quota-badge" class="quota-badge {% if quota.exhausted %}is-exhausted{% elif quota.warning %}is-warning{% endif %}" {% if oob|default(false) %}hx-swap-oob="true"{% endif %}>
+  <div class="quota-badge__top">
+    <svg class="icon" aria-hidden="true"><use href="/static/icons/sprite.svg#sparkles"></use></svg>
+    <span>{{ t('quota.label') }}</span>
+  </div>
+  <strong>{{ t('quota.used', used=quota.used, limit=quota.limit) }}</strong>
+  <progress class="progress" value="{{ quota.used if quota.limit else 1 }}" max="{{ quota.limit or 1 }}">
+    {{ t('quota.used', used=quota.used, limit=quota.limit) }}
+  </progress>
+  <small>
+    {% if quota.exhausted %}{{ t('quota.exhausted') }}{% elif quota.warning %}{{ t('quota.warning') }}{% else %}{{ t('quota.remaining', remaining=quota.remaining) }}{% endif %}
+  </small>
+</div>

@@ -1,0 +1,6 @@
+{% if run %}
+  {% set run_status = t(run.status_label_key, code=run.error_code or 'UNKNOWN') %}
+  {{ t('settings.mail.sync_status', status=run_status, processed=run.processed, inserted=run.inserted, duplicates=run.duplicates) }}
+{% else %}
+  {{ t('settings.mail.sync.idle') }}
+{% endif %}

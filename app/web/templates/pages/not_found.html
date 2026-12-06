@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ t('error.not_found_title') }}{% endblock %}
+
+{% block content %}
+<section class="panel empty-page">
+  <svg class="icon" aria-hidden="true"><use href="/static/icons/sprite.svg#alert"></use></svg>
+  <h1>404 · {{ t('error.not_found_title') }}</h1>
+  <p class="muted">{{ t('error.not_found_body') }}</p>
+  <a class="button button--primary" href="/dashboard">{{ t('nav.dashboard') }}</a>
+</section>
+{% endblock %}

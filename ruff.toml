@@ -1,0 +1,17 @@
+target-version = "py313"
+line-length = 110
+
+[lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = [
+  # FastAPI requiere Depends(...) en los valores por defecto de los parámetros.
+  "B008",
+]
+
+[lint.per-file-ignores]
+# Los textos de ejemplo son largos por diseño.
+"app/data/mock_data.py" = ["E501"]
+# Los fixtures de pytest usan argumentos con valores por defecto sin problema.
+"tests/*" = ["B008"]
+# Las migraciones generadas por Alembic incluyen firmas largas.
+"alembic/versions/*" = ["E501"]

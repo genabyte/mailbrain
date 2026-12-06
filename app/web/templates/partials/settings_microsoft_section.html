@@ -1,0 +1,57 @@
+<details class="panel settings-section" id="microsoft" {% if oob|default(false) %}hx-swap-oob="true"{% endif %}>
+  <summary>
+    <svg class="icon" aria-hidden="true"><use href="/static/icons/sprite.svg#plug"></use></svg>
+    <span>{{ t('settings.tab.microsoft') }}</span>
+  </summary>
+
+  <p class="muted">{{ t('settings.microsoft.hint') }}</p>
+
+  {% set notice = graph_notice|default('') %}
+  {% if notice == 'connected' %}
+    <p class="notice notice--ok">{{ t('settings.microsoft.connected_body') }}</p>
+  {% elif notice %}
+    <p class="notice notice--banner">{{ t('settings.microsoft.error.' ~ notice) }}</p>
+  {% endif %}
+
+  <dl class="settings-list">
+    <div><dt>{{ t('settings.microsoft.status') }}</dt><dd>{{ t('settings.microsoft.status.' ~ graph.status) }}</dd></div>
+    <div><dt>{{ t('settings.microsoft.account') }}</dt><dd><code>{{ graph.email_address or t('common.none') }}</code></dd></div>
+    <div><dt>{{ t('settings.microsoft.tenant') }}</dt><dd><code>{{ graph.tenant_id or t('common.none') }}</code></dd></div>
+    <div><dt>{{ t('settings.microsoft.scopes') }}</dt><dd>{{ graph.scopes|join(' · ') or t('common.none') }}</dd></div>
+  </dl>
+
+  <div class="settings-actions">
+    <a class="button button--primary" href="/auth/graph/login">
+      {{ t('settings.microsoft.reconnect') if graph.needs_reconnect else t('settings.microsoft.connect') }}
+    </a>
+    {% if graph.status != 'disconnected' %}
+      <form class="settings-form settings-form--inline"
+            hx-post="/auth/graph/sync"
+            hx-target="#graph-sync-status"
+            hx-swap="innerHTML"
+            hx-disabled-elt="find button">
+        <button class="button button--small" type="submit">{{ t('settings.microsoft.sync') }}</button>
+      </form>
+      <form class="settings-form settings-form--inline"
+            hx-post="/auth/graph/disconnect"
+            hx-swap="none"
+            hx-disabled-elt="find button">
+        <button class="button button--ghost" type="submit">{{ t('settings.microsoft.disconnect') }}</button>
+      </form>
+      <form class="settings-form settings-form--inline"
+            hx-post="/auth/graph/messages/delete"
+            hx-swap="none"
+            hx-disabled-elt="find button">
+        <button class="button button--danger" type="submit">{{ t('settings.microsoft.delete_local') }}</button>
+      </form>
+    {% endif %}
+  </div>
+  <div id="graph-sync-status" class="notice">
+    {% if graph_run|default(none) %}
+      {{ t('settings.mail.sync_status', status=t(graph_run.status_label_key, code=graph_run.error_code or 'UNKNOWN'), processed=graph_run.processed, inserted=graph_run.inserted, duplicates=graph_run.duplicates) }}
+    {% else %}
+      {{ t('settings.mail.sync.idle') }}
+    {% endif %}
+  </div>
+  <p class="muted">{{ t('settings.microsoft.readonly_notice') }}</p>
+</details>

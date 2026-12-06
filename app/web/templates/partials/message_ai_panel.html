@@ -1,0 +1,122 @@
+{% macro data_field(label, value) -%}
+  {% if value %}
+  <div class="data-item">
+    <dt>{{ label }}</dt>
+    <dd>{{ value }}</dd>
+  </div>
+  {% endif %}
+{%- endmacro %}
+
+<div id="ai-panel" class="panel ai-panel" {% if oob|default(false) %}hx-swap-oob="true"{% endif %}>
+  <div class="panel-heading">
+    <div>
+      <p class="eyebrow">{{ t('common.mock_result') }}</p>
+      <h2>{{ t('message.ai_title') }}</h2>
+      <p class="muted">{{ t('message.ai_subtitle') }}</p>
+    </div>
+    <span class="ai-orb" aria-hidden="true">
+      <svg class="icon" aria-hidden="true"><use href="/static/icons/sprite.svg#sparkles"></use></svg>
+    </span>
+  </div>
+
+  {% set analysis = result.analysis if result else message.analysis %}
+  {% set stamp_provider = analysis_provider|default(provider) %}
+  {% set analysis_model = result.model if result else message.model %}
+  {% set stamp_key = 'analysis.stamp_cloud' if stamp_provider.is_cloud else 'analysis.stamp_local' %}
+
+  {% if analysis %}
+    <p class="ai-stamp {% if stamp_provider.is_cloud %}ai-stamp--cloud{% endif %}">
+      {{ t(stamp_key, provider=stamp_provider.label, model=analysis_model or '—') }}
+    </p>
+    <section class="ai-block">
+      <h3>{{ t('message.summary') }}</h3>
+      <p class="summary-text">{{ analysis.summary }}</p>
+    </section>
+
+    <section class="ai-block ai-block--split">
+      <div>
+        <h3>{{ t('message.category') }}</h3>
+        <span class="pill cat-{{ analysis.category.value }}">{{ category_label(analysis.category) }}</span>
+        {% if analysis.category_raw != analysis.category.value %}
+          <small class="muted">{{ analysis.category_raw }}</small>
+        {% endif %}
+      </div>
+      <div>
+        <h3>{{ t('message.priority') }} <span class="ai-tag">{{ t('common.estimated') }}</span></h3>
+        <span class="priority prio-{{ analysis.priority.value }}">
+          <span class="priority-dot" aria-hidden="true"></span>{{ priority_label(analysis.priority.value) }}
+        </span>
+      </div>
+    </section>
+
+    <section class="ai-block">
+      <h3>{{ t('message.extracted') }}</h3>
+      <dl class="data-grid">
+        {{ data_field(t('extract.name'), analysis.extracted.name) }}
+        {{ data_field(t('extract.company'), analysis.extracted.company) }}
+        {{ data_field(t('extract.phone'), analysis.extracted.phone) }}
+        {{ data_field(t('extract.email'), analysis.extracted.email) }}
+        {{ data_field(t('extract.order_number'), analysis.extracted.order_number) }}
+        {{ data_field(t('extract.invoice_number'), analysis.extracted.invoice_number) }}
+        {{ data_field(t('extract.date'), analysis.extracted.date) }}
+        {{ data_field(t('extract.amount'), analysis.extracted.amount) }}
+        {{ data_field(t('extract.references'), analysis.extracted.references|join(', ')) }}
+        {{ data_field(t('extract.deadlines'), analysis.extracted.deadlines|join(', ')) }}
+        {{ data_field(t('extract.requested_actions'), analysis.extracted.requested_actions|join(', ')) }}
+      </dl>
+    </section>
+
+    <section class="ai-block">
+      <h3>{{ t('message.actions') }}</h3>
+      {% if analysis.actions %}
+        <div class="action-chips">
+          {% for action in analysis.actions %}
+            <span class="action-chip">
+              <svg class="icon" aria-hidden="true"><use href="/static/icons/sprite.svg#arrow"></use></svg>
+              {{ t('message.action.' ~ action.kind) if t('message.action.' ~ action.kind) != ('message.action.' ~ action.kind) else action.label }}
+              {% if action.detail %}<small>{{ action.detail }}</small>{% endif %}
+            </span>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="muted">{{ t('common.none') }}</p>
+      {% endif %}
+      <p class="notice">{{ t('message.actions_note') }}</p>
+    </section>
+  {% else %}
+    <div class="empty-ai">
+      <svg class="icon" aria-hidden="true"><use href="/static/icons/sprite.svg#sparkles"></use></svg>
+      <h3>{{ t('message.no_analysis') }}</h3>
+      <p>{{ t('message.no_analysis_hint') }}</p>
+    </div>
+  {% endif %}
+
+  <div class="ai-actions">
+    <button type="button" class="button button--primary button--wide analyze-button"
+            {% if quota.exhausted %}disabled title="{{ t('quota.exhausted') }}"{% endif %}
+            hx-post="/messages/{{ message.id }}/analyze"
+            hx-swap="none"
+            hx-disabled-elt="this">
+      <svg class="icon" aria-hidden="true"><use href="/static/icons/sprite.svg#sparkles"></use></svg>
+      <span class="analyze-button__label">
+        {% if provider.is_cloud %}
+          {{ t('message.analyze_cloud') if not analysis else t('common.reanalyze') ~ ' (cloud)' }}
+        {% elif provider.id == 'ollama' %}
+          {{ t('message.analyze_local') if not analysis else t('common.reanalyze') ~ ' (local)' }}
+        {% else %}
+          {{ t('message.analyze_mock') if not analysis else t('message.reanalyze_mock') }}
+        {% endif %}
+      </span>
+      <span class="analyze-button__loading">
+        <span class="spinner" aria-hidden="true"></span>
+        <span>{{ t('common.analyzing') }}</span>
+      </span>
+    </button>
+    <p class="ai-meta">
+      {{ t(stamp_key, provider=stamp_provider.label, model=analysis_model or '—') }}
+      {% if message.input_tokens is not none %}
+        <br>tokens: {{ message.input_tokens }} / {{ message.output_tokens }}
+      {% endif %}
+    </p>
+  </div>
+</div>

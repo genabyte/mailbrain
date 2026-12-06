@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}{{ t('dashboard.title') }}{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <div>
+    <p class="eyebrow">{{ t('app.demo') }}</p>
+    <h1>{{ t('dashboard.title') }}</h1>
+    <p class="muted">{{ t('dashboard.subtitle') }}</p>
+  </div>
+  <div class="header-badge">
+    <svg class="icon" aria-hidden="true"><use href="/static/icons/sprite.svg#shield"></use></svg>
+    <span>{{ t('topbar.demo_notice') }}</span>
+  </div>
+</header>
+
+<section class="kpi-grid" aria-label="{{ t('dashboard.title') }}">
+  <article class="kpi-card">
+    <div class="kpi-icon kpi-icon--blue"><svg class="icon" aria-hidden="true"><use href="/static/icons/sprite.svg#inbox"></use></svg></div>
+    <p>{{ t('dashboard.kpi.synced') }}</p>
+    <strong>{{ stats.total }}</strong>
+    <small>{{ t('dashboard.kpi.synced_hint') }}</small>
+  </article>
+  <article class="kpi-card">
+    <div class="kpi-icon kpi-icon--cyan"><svg class="icon" aria-hidden="true"><use href="/static/icons/sprite.svg#sparkles"></use></svg></div>
+    <p>{{ t('dashboard.kpi.analyzed') }}</p>
+    <strong>{{ stats.analyzed }}</strong>
+    <small>{{ t('dashboard.kpi.analyzed_hint') }}</small>
+  </article>
+  <article class="kpi-card">
+    <div class="kpi-icon kpi-icon--orange"><svg class="icon" aria-hidden="true"><use href="/static/icons/sprite.svg#clock"></use></svg></div>
+    <p>{{ t('dashboard.kpi.pending') }}</p>
+    <strong>{{ stats.pending }}</strong>
+    <small>{{ t('dashboard.kpi.pending_hint') }}</small>
+  </article>
+  <article class="kpi-card">
+    <div class="kpi-icon kpi-icon--rose"><svg class="icon" aria-hidden="true"><use href="/static/icons/sprite.svg#alert"></use></svg></div>
+    <p>{{ t('dashboard.kpi.priority') }}</p>
+    <strong>{{ stats.priority }}</strong>
+    <small>{{ t('dashboard.kpi.priority_hint') }}</small>
+  </article>
+</section>
+
+<section class="dashboard-grid">
+  <article class="panel">
+    <div class="panel-heading">
+      <div>
+        <h2>{{ t('dashboard.categories') }}</h2>
+        <p class="muted">{{ t('dashboard.categories_hint') }}</p>
+      </div>
+      <a class="link" href="/categories">{{ t('common.view_all') }} <svg class="icon" aria-hidden="true"><use href="/static/icons/sprite.svg#arrow"></use></svg></a>
+    </div>
+    <div class="distribution">
+      <div class="donut" role="img" aria-label="{{ t('dashboard.categories') }}">
+        <svg class="donut__chart" viewBox="0 0 42 42" aria-hidden="true">
+          <circle class="donut__track" cx="21" cy="21" r="15.9155"></circle>
+          {% for segment in donut_segments %}
+          <circle class="donut__segment cat-{{ segment.slug }}" cx="21" cy="21" r="15.9155"
+                  stroke-dasharray="{{ segment.length }} {{ 100 - segment.length }}"
+                  stroke-dashoffset="{{ -segment.offset }}"
+                  transform="rotate(-90 21 21)"></circle>
+          {% endfor %}
+        </svg>
+        <div class="donut__hole">
+          <strong>{{ stats.total }}</strong>
+          <span>{{ t('inbox.total', total=stats.total) }}</span>
+        </div>
+      </div>
+      <ul class="distribution-list">
+        {% for item in stats.category_counts[:6] %}
+        <li>
+          <span class="legend-dot cat-{{ item.category.value }}" aria-hidden="true"></span>
+          <span>{{ category_label(item.category) }}</span>
+          <strong>{{ item.count }}</strong>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel-heading">
+      <div>
+        <h2>{{ t('dashboard.quota') }}</h2>
+        <p class="muted">{{ t('dashboard.quota_hint') }}</p>
+      </div>
+      <a class="link" href="/settings#quota">{{ t('dashboard.quota_link') }}</a>
+    </div>
+    <div class="quota-detail">
+      <strong class="quota-detail__value">{{ quota.used }}<span> / {{ quota.limit }}</span></strong>
+      <p>{{ t('quota.used', used=quota.used, limit=quota.limit) }}</p>
+      <progress class="progress progress--large" value="{{ quota.used if quota.limit else 1 }}" max="{{ quota.limit or 1 }}" aria-label="{{ t('quota.used', used=quota.used, limit=quota.limit) }}">
+        {{ quota.percent|round(0)|int }} %
+      </progress>
+      <div class="quota-detail__foot">
+        <span>{{ t('quota.remaining', remaining=quota.remaining) }}</span>
+        <span>{{ t('quota.reset') }}</span>
+      </div>
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel-heading">
+      <div>
+        <h2>{{ t('dashboard.engine') }}</h2>
+        <p class="muted">{{ t('dashboard.engine_hint') }}</p>
+      </div>
+      <span class="engine-dot" aria-hidden="true"></span>
+    </div>
+    <div class="engine-card">
+      <div class="engine-row">
+        <span>{{ t('provider.label') }}</span>
+        <strong>{{ provider.label }}</strong>
+      </div>
+      <div class="engine-row">
+        <span>{{ t('dashboard.engine_model') }}</span>
+        <code>{{ provider.model }}</code>
+      </div>
+      <p class="notice">{% if provider.is_cloud %}{{ t('provider.cloud_warning') }}<br>{% endif %}{{ t('dashboard.engine_status', provider=provider.label, model=provider.model) }}</p>
+      <a class="button button--ghost button--wide" href="/settings#ia">
+        {{ t('dashboard.engine_action') }}
+        <svg class="icon" aria-hidden="true"><use href="/static/icons/sprite.svg#arrow"></use></svg>
+      </a>
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel-heading">
+      <div>
+        <h2>{{ t('dashboard.activity') }}</h2>
+        <p class="muted">{{ t('dashboard.activity_hint') }}</p>
+      </div>
+      <a class="link" href="/activity">{{ t('common.view_all') }} <svg class="icon" aria-hidden="true"><use href="/static/icons/sprite.svg#arrow"></use></svg></a>
+    </div>
+    <ul class="timeline timeline--compact">
+      {% for event in activities %}
+      <li>
+        <span class="timeline-dot" aria-hidden="true"></span>
+        <div>
+          <strong>{{ t(event.title_key) }}</strong>
+          <time datetime="{{ event.created_at.isoformat() }}">{{ event.created_at|format_datetime }}</time>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  </article>
+</section>
+{% endblock %}

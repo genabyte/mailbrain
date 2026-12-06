@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}{{ t('settings.title') }}{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <div>
+    <p class="eyebrow">{{ t('app.demo') }}</p>
+    <h1>{{ t('settings.title') }}</h1>
+    <p class="muted">{{ t('settings.subtitle') }}</p>
+  </div>
+</header>
+
+<div class="settings-layout">
+  <nav class="settings-nav" aria-label="{{ t('settings.title') }}">
+    <a href="#mail">{{ t('settings.tab.mail') }}</a>
+    <a href="#microsoft">{{ t('settings.tab.microsoft') }}</a>
+    <a href="#ia">{{ t('settings.tab.ai') }}</a>
+    <a href="#quota">{{ t('settings.tab.quota') }}</a>
+    <a href="#privacy">{{ t('settings.tab.privacy') }}</a>
+  </nav>
+
+  <div class="settings-content">
+    {% include "partials/settings_mail_section.html" with context %}
+
+    {% include "partials/settings_microsoft_section.html" with context %}
+
+    {% include "partials/settings_ai_section.html" %}
+
+    <details class="panel settings-section" id="quota">
+      <summary>
+        <svg class="icon" aria-hidden="true"><use href="/static/icons/sprite.svg#chart"></use></svg>
+        <span>{{ t('settings.tab.quota') }}</span>
+      </summary>
+      <p class="muted">{{ t('settings.quota.hint') }}</p>
+      <dl class="settings-list">
+        <div><dt>{{ t('quota.used', used=quota.used, limit=quota.limit) }}</dt><dd>{{ quota.percent|round(0)|int }} %</dd></div>
+        <div><dt>{{ t('quota.remaining', remaining=quota.remaining) }}</dt><dd>{{ t('quota.reset') }}</dd></div>
+        <div><dt>{{ t('quota.period', period=quota.period) }}</dt><dd>{{ t('quota.shared_counter') }}</dd></div>
+      </dl>
+    </details>
+
+    <details class="panel settings-section" id="privacy">
+      <summary>
+        <svg class="icon" aria-hidden="true"><use href="/static/icons/sprite.svg#shield"></use></svg>
+        <span>{{ t('settings.tab.privacy') }}</span>
+      </summary>
+      <p class="muted">{{ t('settings.privacy.title') }}</p>
+      <ul class="privacy-list">
+        {% for item in t('settings.privacy.items').split(' · ') %}
+        <li><svg class="icon" aria-hidden="true"><use href="/static/icons/sprite.svg#check"></use></svg>{{ item }}</li>
+        {% endfor %}
+      </ul>
+    </details>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ t('message.title') }}{% endblock %}
+
+{% block content %}
+<header class="page-header page-header--with-back">
+  <div>
+    <a class="back-link" href="/inbox">
+      <svg class="icon" aria-hidden="true"><use href="/static/icons/sprite.svg#arrow"></use></svg>
+      {{ t('nav.inbox') }}
+    </a>
+    <h1>{{ message.subject }}</h1>
+    <p class="muted">{{ t('message.title') }} · {{ message.id }}</p>
+  </div>
+  <div class="header-tags">
+    <span class="pill cat-{{ message.category.value }}">{{ category_label(message.category) }}</span>
+    <span class="priority prio-{{ message.priority.value }}">
+      <span class="priority-dot" aria-hidden="true"></span>{{ priority_label(message.priority.value) }}
+    </span>
+  </div>
+</header>
+
+<div class="message-layout">
+  <article class="panel message-panel">
+    <div class="message-meta">
+      <div class="sender-cell sender-cell--large">
+        <span class="avatar avatar--large" aria-hidden="true">{{ message.sender_name[:1]|upper }}</span>
+        <span>
+          <span class="meta-label">{{ t('message.from') }}</span>
+          <strong>{{ message.sender_name }}</strong>
+          <small>{{ message.sender_email }}</small>
+        </span>
+      </div>
+      <div class="meta-list">
+        <div>
+          <span class="meta-label">{{ t('message.to') }}</span>
+          <span>{{ message.recipients|join(', ') }}</span>
+        </div>
+        <div>
+          <span class="meta-label">{{ t('message.date') }}</span>
+          <time datetime="{{ message.sent_at.isoformat() }}">{{ message.sent_at|format_datetime }}</time>
+        </div>
+      </div>
+    </div>
+
+    <section class="message-body-section">
+      <h2>{{ t('message.body') }}</h2>
+      <div class="message-body">{{ message.body_text }}</div>
+    </section>
+  </article>
+
+  {% include "partials/message_ai_panel.html" with context %}
+</div>
+{% endblock %}

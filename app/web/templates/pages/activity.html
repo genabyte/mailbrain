@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ t('activity.title') }}{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <div>
+    <p class="eyebrow">{{ t('app.demo') }}</p>
+    <h1>{{ t('activity.title') }}</h1>
+    <p class="muted">{{ t('activity.subtitle') }}</p>
+  </div>
+  <div class="header-badge">
+    <svg class="icon" aria-hidden="true"><use href="/static/icons/sprite.svg#activity"></use></svg>
+    <span>{{ events|length }}</span>
+  </div>
+</header>
+
+<section class="panel">
+  <div class="panel-heading">
+    <div>
+      <h2>{{ t('activity.title') }}</h2>
+      <p class="muted">{{ t('activity.no_pii') }}</p>
+    </div>
+  </div>
+  <ul class="timeline">
+    {% for event in events %}
+    <li>
+      <span class="timeline-icon" aria-hidden="true">
+        <svg class="icon" aria-hidden="true"><use href="/static/icons/sprite.svg#{% if event.kind == 'analyze' %}sparkles{% elif event.kind == 'sync' %}inbox{% elif event.kind == 'quota' %}chart{% elif event.kind == 'provider' %}brain{% else %}plug{% endif %}"></use></svg>
+      </span>
+      <div>
+        <strong>{{ t(event.title_key) }}</strong>
+        <time datetime="{{ event.created_at.isoformat() }}">{{ event.created_at|format_datetime }}</time>
+        <span class="timeline-kind">{{ event.kind }}</span>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

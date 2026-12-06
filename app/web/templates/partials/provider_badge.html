@@ -1,0 +1,5 @@
+<div class="provider-badge {% if provider.is_cloud %}provider-badge--cloud{% endif %}"
+     title="{{ t('provider.cloud_warning') if provider.is_cloud else t('provider.label') }}">
+  <span class="provider-dot"></span>
+  <span>{{ provider.label }}</span>
+</div>

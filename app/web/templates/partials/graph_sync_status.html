@@ -1,0 +1,7 @@
+<div id="graph-sync-status" class="notice">
+  {% if run %}
+    {{ t('settings.mail.sync_status', status=t(run.status_label_key, code=run.error_code or 'UNKNOWN'), processed=run.processed, inserted=run.inserted, duplicates=run.duplicates) }}
+  {% else %}
+    {{ t('settings.mail.sync.idle') }}
+  {% endif %}
+</div>

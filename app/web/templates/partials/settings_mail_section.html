@@ -1,0 +1,120 @@
+<details class="panel settings-section" id="mail" {% if not oob|default(false) %}open{% endif %} {% if oob|default(false) %}hx-swap-oob="true"{% endif %}>
+  <summary>
+    <svg class="icon" aria-hidden="true"><use href="/static/icons/sprite.svg#mail"></use></svg>
+    <span>{{ t('settings.tab.mail') }}</span>
+  </summary>
+
+  <p class="muted">{{ t('settings.mail.hint') }}</p>
+
+  {% if mail.auth_method.value == 'oauth2' %}
+    <p class="notice notice--banner">{{ t('settings.mail.oauth2_notice') }}</p>
+  {% endif %}
+
+  <dl class="settings-list">
+    <div><dt>{{ t('settings.mail.host') }}</dt><dd><code>{{ mail.host or t('common.none') }}</code></dd></div>
+    <div><dt>{{ t('settings.mail.port') }}</dt><dd>{{ mail.port }}</dd></div>
+    <div><dt>{{ t('settings.mail.use_ssl') }}</dt><dd>{{ t('common.yes') if mail.use_ssl else t('common.no') }}</dd></div>
+    <div><dt>{{ t('settings.mail.auth_method') }}</dt><dd>{{ t(mail.auth_label_key) }}</dd></div>
+    <div><dt>{{ t('settings.mail.folder') }}</dt><dd><code>{{ mail.folder }}</code></dd></div>
+    <div>
+      <dt>{{ t('settings.mail.password') }}</dt>
+      <dd>
+        {% if mail.has_secret %}
+          {{ t('settings.mail.secret_configured', masked=mail.secret_masked) }}
+        {% else %}
+          {{ t('settings.mail.secret_missing') }}
+        {% endif %}
+      </dd>
+    </div>
+  </dl>
+
+  <div id="mail-sync-status" class="notice">
+    {% if sync_run %}
+      {% set run_status = t(sync_run.status_label_key, code=sync_run.error_code or 'UNKNOWN') %}
+      {{ t('settings.mail.sync_status', status=run_status, processed=sync_run.processed, inserted=sync_run.inserted, duplicates=sync_run.duplicates) }}
+    {% else %}
+      {{ t('settings.mail.sync.idle') }}
+    {% endif %}
+  </div>
+
+  <form class="settings-form"
+        hx-post="/settings/mail"
+        hx-swap="none"
+        hx-disabled-elt="find button">
+    <label class="field">
+      <span>{{ t('settings.mail.display_name') }}</span>
+      <input name="display_name" value="{{ mail.display_name }}" autocomplete="off">
+    </label>
+    <label class="field">
+      <span>{{ t('settings.mail.email') }}</span>
+      <input name="email_address" value="{{ mail.email_address }}" autocomplete="off">
+    </label>
+    <label class="field">
+      <span>{{ t('settings.mail.host') }}</span>
+      <input name="host" value="{{ mail.host }}" placeholder="imap.ejemplo.com" autocomplete="off">
+    </label>
+    <div class="field-row">
+      <label class="field">
+        <span>{{ t('settings.mail.port') }}</span>
+        <input name="port" type="number" min="1" max="65535" value="{{ mail.port }}">
+      </label>
+      <label class="field">
+        <span>{{ t('settings.mail.folder') }}</span>
+        <input name="folder" value="{{ mail.folder }}" autocomplete="off">
+      </label>
+    </div>
+    <label class="check-field">
+      <input type="checkbox" name="use_ssl" value="true" {% if mail.use_ssl %}checked{% endif %}>
+      <span>{{ t('settings.mail.use_ssl') }}</span>
+    </label>
+    <label class="field">
+      <span>{{ t('settings.mail.auth_method') }}</span>
+      <select name="auth_method">
+        {% for method in ['password', 'app_password', 'oauth2'] %}
+          <option value="{{ method }}" {% if method == mail.auth_method.value %}selected{% endif %}>
+            {{ t('settings.mail.auth.' ~ method) }}
+          </option>
+        {% endfor %}
+      </select>
+    </label>
+    <label class="field">
+      <span>{{ t('settings.mail.username') }}</span>
+      <input name="username" value="{{ mail.username|default('', true) }}" autocomplete="off">
+    </label>
+    <label class="field">
+      <span>{{ t('settings.mail.password') }}</span>
+      <input type="password" name="password" placeholder="{{ mail.secret_masked or '••••••••' }}" autocomplete="off">
+      <small>{{ t('settings.mail.password_hint') }}</small>
+    </label>
+    <label class="check-field">
+      <input type="checkbox" name="clear_secret" value="true">
+      <span>{{ t('settings.ai.clear_key') }}</span>
+    </label>
+    <button class="button button--primary" type="submit">{{ t('settings.mail.save') }}</button>
+  </form>
+
+  <div class="settings-actions">
+    <form hx-post="/settings/mail/test" hx-target="#mail-test-result" hx-swap="innerHTML" hx-disabled-elt="find button">
+      <button class="button button--ghost" type="submit">{{ t('settings.test_connection') }}</button>
+    </form>
+    <form hx-post="/settings/mail/sync" hx-target="#mail-sync-status" hx-swap="innerHTML" hx-disabled-elt="find button">
+      <button class="button button--ghost" type="submit">{{ t('settings.mail.sync_start') }}</button>
+    </form>
+    <form hx-post="/settings/mail/repair" hx-target="#mail-sync-status" hx-swap="innerHTML" hx-disabled-elt="find button">
+      <button class="button button--ghost" type="submit" title="{{ t('settings.mail.repair_hint') }}">{{ t('settings.mail.repair') }}</button>
+    </form>
+    {% if sync_run and sync_run.status.value in ['running', 'paused'] %}
+      {% if sync_run.status.value == 'running' %}
+        <form hx-post="/settings/mail/sync/{{ sync_run.id }}/pause" hx-target="#mail-sync-status" hx-swap="innerHTML" hx-disabled-elt="find button">
+          <button class="button button--ghost" type="submit">{{ t('settings.mail.sync_pause') }}</button>
+        </form>
+      {% else %}
+        <form hx-post="/settings/mail/sync/{{ sync_run.id }}/resume" hx-target="#mail-sync-status" hx-swap="innerHTML" hx-disabled-elt="find button">
+          <button class="button button--ghost" type="submit">{{ t('settings.mail.sync_resume') }}</button>
+        </form>
+      {% endif %}
+    {% endif %}
+  </div>
+
+  <div id="mail-test-result" class="notice">{{ t('settings.test_connection') }}</div>
+</details>

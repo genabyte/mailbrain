@@ -1,0 +1,126 @@
+<details class="panel settings-section" id="ia" {% if not oob|default(false) %}open{% endif %} {% if oob|default(false) %}hx-swap-oob="true"{% endif %}>
+  <summary>
+    <svg class="icon" aria-hidden="true"><use href="/static/icons/sprite.svg#sparkles"></use></svg>
+    <span>{{ t('settings.tab.ai') }}</span>
+  </summary>
+
+  <p class="muted">{{ t('settings.ai.hint') }}</p>
+
+  {% if provider.is_cloud %}
+    <p class="notice notice--banner">{{ t('provider.cloud_warning') }}</p>
+  {% endif %}
+
+  <dl class="settings-list">
+    <div><dt>{{ t('settings.ai.provider') }}</dt><dd><span class="provider-badge {% if provider.is_cloud %}provider-badge--cloud{% endif %}"><span class="provider-dot"></span>{{ provider.label }}</span></dd></div>
+    <div><dt>{{ t('settings.ai.model_local') }}</dt><dd><code>{{ provider.model if not provider.is_cloud else 'qwen2.5:7b-instruct' }}</code></dd></div>
+    <div><dt>{{ t('settings.ai.model_cloud') }}</dt><dd><code>{{ provider.model if provider.is_cloud else 'gpt-4o-mini' }}</code></dd></div>
+    <div>
+      <dt>{{ t('settings.ai.consent') }}</dt>
+      <dd>
+        {% if provider.consent_granted %}
+          {{ t('settings.ai.consent_on', version=provider.consent_version) }}
+        {% else %}
+          {{ t('settings.ai.consent_off') }}
+        {% endif %}
+      </dd>
+    </div>
+    <div><dt>{{ t('settings.ai.api_key_source') }}</dt><dd>{{ provider.api_key_source_label }}</dd></div>
+    <div><dt>{{ t('settings.ai.api_key_masked') }}</dt><dd><code>{{ provider.api_key_masked or t('common.none') }}</code></dd></div>
+    <div>
+      <dt>{{ t('settings.ai.status') }}</dt>
+      <dd>
+        {% if provider.status == 'available' %}
+          {{ t('settings.ai.status.available') }}
+        {% elif provider.status == 'unavailable' %}
+          {{ t('settings.ai.status.unavailable', code=provider.error_code or 'UNKNOWN') }}
+        {% else %}
+          {{ t('settings.ai.status.not_tested') }}
+        {% endif %}
+      </dd>
+    </div>
+  </dl>
+
+  <p class="muted">{{ provider.consent_text }}</p>
+
+  <form class="settings-form"
+        hx-post="/settings/provider"
+        hx-swap="none"
+        hx-disabled-elt="find button">
+    <label class="field">
+      <span>{{ t('settings.ai.provider') }}</span>
+      <select name="provider_id">
+        {% for item in provider.available_providers %}
+          <option value="{{ item }}" {% if item == provider.id %}selected{% endif %}>
+            {{ t('provider.mock') if item == 'mock' else (t('provider.local') if item == 'ollama' else t('provider.cloud')) }}
+          </option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label class="field">
+      <span>{{ t('settings.ai.model_local') }}</span>
+      <input name="local_model" list="local-models" value="{{ provider.model if not provider.is_cloud else 'qwen2.5:7b-instruct' }}" autocomplete="off">
+      <datalist id="local-models">
+        <option value="qwen2.5:7b-instruct"></option>
+        <option value="llama3.1:8b"></option>
+      </datalist>
+    </label>
+
+    <label class="field">
+      <span>{{ t('settings.ai.model_cloud') }}</span>
+      <input name="cloud_model" list="cloud-models" value="{{ provider.model if provider.is_cloud else 'gpt-4o-mini' }}" autocomplete="off">
+      <datalist id="cloud-models">
+        <option value="gpt-4o-mini"></option>
+        <option value="gpt-4o"></option>
+      </datalist>
+    </label>
+
+    <label class="field">
+      <span>{{ t('settings.ai.api_key') }}</span>
+      <input type="password" name="api_key" placeholder="{{ provider.api_key_masked or 'sk-…' }}" autocomplete="off">
+      <small>{{ t('settings.ai.api_key_hint') }}</small>
+    </label>
+
+    <label class="field">
+      <span>{{ t('settings.ai.timeout') }}</span>
+      <input type="number" name="timeout_s" min="30" max="600" step="10" value="{{ provider.timeout_s }}" required>
+      <small>{{ t('settings.ai.timeout_hint') }}</small>
+    </label>
+
+    <label class="check-field">
+      <input type="checkbox" name="clear_key" value="true">
+      <span>{{ t('settings.ai.clear_key') }}</span>
+    </label>
+
+    <label class="check-field">
+      <input type="checkbox" name="consent_given" value="true" {% if provider.consent_granted %}checked{% endif %}>
+      <span>{{ t('settings.ai.consent_checkbox', version=provider.consent_version) }}</span>
+    </label>
+
+    <button class="button button--primary" type="submit">{{ t('settings.ai.save') }}</button>
+  </form>
+
+  <div class="settings-actions">
+    <form hx-post="/settings/provider/revoke" hx-swap="none" hx-disabled-elt="find button">
+      <input type="hidden" name="provider_id" value="openai">
+      <button class="button button--ghost" type="submit">{{ t('settings.ai.revoke') }}</button>
+    </form>
+
+    <form hx-post="/settings/provider/test" hx-target="#provider-test-result" hx-swap="innerHTML" hx-disabled-elt="find button">
+      <input type="hidden" name="provider_id" value="{{ provider.id }}">
+      <button class="button button--ghost" type="submit">{{ t('settings.test_connection') }}</button>
+    </form>
+
+    {% if provider.id == 'ollama' %}
+    <form hx-post="/settings/provider/prewarm" hx-target="#provider-warmup-result" hx-swap="innerHTML" hx-disabled-elt="find button">
+      <input type="hidden" name="provider_id" value="ollama">
+      <button class="button button--ghost" type="submit" title="{{ t('settings.ai.prewarm_hint') }}">{{ t('settings.ai.prewarm') }}</button>
+    </form>
+    {% endif %}
+  </div>
+
+  <div id="provider-test-result" class="notice">{{ t('settings.ai.status.not_tested') }}</div>
+  {% if provider.id == 'ollama' %}
+  <div id="provider-warmup-result" class="notice">{{ t('settings.ai.prewarm_hint') }}</div>
+  {% endif %}
+</details>

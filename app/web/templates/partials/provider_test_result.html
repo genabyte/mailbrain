@@ -1,0 +1,7 @@
+<div id="provider-test-result" class="notice {% if status.available %}notice--ok{% else %}notice--banner{% endif %}">
+  {% if status.available %}
+    {{ t('settings.ai.test_result', provider=provider_id, status=t('settings.ai.status.available'), latency=status.latency_ms) }}
+  {% else %}
+    {{ t('settings.ai.test_result', provider=provider_id, status=t('settings.ai.status.unavailable', code=status.error_code or 'UNKNOWN'), latency=status.latency_ms) }}
+  {% endif %}
+</div>

@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}{{ t('inbox.title') }}{% endblock %}
+
+{% block content %}
+{% set batch_cloud_confirm = t('inbox.batch_cloud_confirm') %}
+<header class="page-header">
+  <div>
+    <p class="eyebrow">{{ t('app.demo') }}</p>
+    <h1>{{ t('inbox.title') }}</h1>
+    <p class="muted">{{ t('inbox.subtitle') }}</p>
+  </div>
+  <div class="header-badge">
+    <svg class="icon" aria-hidden="true"><use href="/static/icons/sprite.svg#mail"></use></svg>
+    <span>{{ t('inbox.total', total=page_data.total) }}</span>
+  </div>
+</header>
+
+<section class="panel panel--toolbar">
+  <form id="inbox-filters" class="filter-bar" hx-get="/inbox/results" hx-target="#inbox-results" hx-swap="innerHTML">
+    <div class="search-field">
+      <svg class="icon" aria-hidden="true"><use href="/static/icons/sprite.svg#search"></use></svg>
+      <input type="search" name="q" value="{{ filters.q }}" placeholder="{{ t('inbox.search_placeholder') }}"
+             aria-label="{{ t('inbox.search_label') }}"
+             hx-get="/inbox/results" hx-include="#inbox-filters" hx-target="#inbox-results"
+             hx-trigger="keyup changed delay:300ms, search">
+    </div>
+
+    <label class="select-field">
+      <span>{{ t('inbox.filter.account') }}</span>
+      <select name="account_id" hx-get="/inbox/results" hx-include="#inbox-filters" hx-target="#inbox-results" hx-trigger="change">
+        {% for account in accounts %}
+        <option value="{{ account.id }}" {% if (filters.account_id or '') == account.id %}selected{% endif %}>{{ account.label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label class="select-field">
+      <span>{{ t('inbox.filter.category') }}</span>
+      <select name="category" hx-get="/inbox/results" hx-include="#inbox-filters" hx-target="#inbox-results" hx-trigger="change">
+        <option value="">{{ t('inbox.filter.all') }}</option>
+        {% for category in categories %}
+        <option value="{{ category.value }}" {% if filters.category == category.value %}selected{% endif %}>{{ category_label(category) }}</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label class="select-field">
+      <span>{{ t('inbox.filter.priority') }}</span>
+      <select name="priority" hx-get="/inbox/results" hx-include="#inbox-filters" hx-target="#inbox-results" hx-trigger="change">
+        <option value="">{{ t('inbox.filter.all') }}</option>
+        {% for priority in priorities %}
+        <option value="{{ priority.value }}" {% if filters.priority == priority.value %}selected{% endif %}>{{ priority_label(priority.value) }}</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label class="select-field">
+      <span>{{ t('inbox.filter.status') }}</span>
+      <select name="status" hx-get="/inbox/results" hx-include="#inbox-filters" hx-target="#inbox-results" hx-trigger="change">
+        <option value="">{{ t('inbox.filter.all') }}</option>
+        {% for status in statuses %}
+        <option value="{{ status.value }}" {% if filters.status == status.value %}selected{% endif %}>{{ status_label(status.value) }}</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label class="select-field">
+      <span>{{ t('inbox.filter.sort') }}</span>
+      <select name="sort" hx-get="/inbox/results" hx-include="#inbox-filters" hx-target="#inbox-results" hx-trigger="change">
+        <option value="recent" {% if filters.sort == 'recent' %}selected{% endif %}>{{ t('inbox.sort.recent') }}</option>
+        <option value="oldest" {% if filters.sort == 'oldest' %}selected{% endif %}>{{ t('inbox.sort.oldest') }}</option>
+        <option value="sender" {% if filters.sort == 'sender' %}selected{% endif %}>{{ t('inbox.sort.sender') }}</option>
+        <option value="priority" {% if filters.sort == 'priority' %}selected{% endif %}>{{ t('inbox.sort.priority') }}</option>
+      </select>
+    </label>
+    <input type="hidden" name="size" value="{{ filters.size }}">
+  </form>
+
+  <div class="bulk-bar">
+    <span id="selected-count" class="muted" aria-live="polite" data-selected-label="{{ t('inbox.selected', count='__N__') }}">{{ t('inbox.selected', count=0) }}</span>
+    <div class="bulk-actions">
+      <button type="button" class="button button--ghost button--small select-all-mobile" data-select-all>
+        {{ t('inbox.select_all_short') }}
+      </button>
+      <button type="button" class="button button--primary button--small"
+              data-analyze-selected data-quota-exhausted="{{ 'true' if quota.exhausted else 'false' }}"
+              {% if quota.exhausted %}disabled{% endif %}
+              hx-post="/messages/analyze-batch" hx-include="#inbox-results, #inbox-filters"
+              hx-vals='{% if provider.is_cloud %}{"scope": "selected", "confirm_cloud": true}{% else %}{"scope": "selected"}{% endif %}'
+              hx-target="#batch-panel" hx-swap="innerHTML" hx-disabled-elt="this"
+              {% if provider.is_cloud %}hx-confirm="{{ batch_cloud_confirm }}"{% endif %}>
+        <svg class="icon" aria-hidden="true"><use href="/static/icons/sprite.svg#sparkles"></use></svg>
+        <span class="analyze-button__label">{{ t('inbox.analyze_selected') }}</span>
+        <span class="analyze-button__loading"><span class="spinner" aria-hidden="true"></span>{{ t('common.analyzing') }}</span>
+      </button>
+      <button type="button" class="button button--ghost button--small"
+              {% if quota.exhausted %}disabled{% endif %}
+              hx-post="/messages/analyze-batch" hx-include="#inbox-filters"
+              hx-vals='{% if provider.is_cloud %}{"scope": "pending", "confirm_cloud": true}{% else %}{"scope": "pending"}{% endif %}'
+              hx-target="#batch-panel" hx-swap="innerHTML" hx-disabled-elt="this"
+              {% if provider.is_cloud %}hx-confirm="{{ batch_cloud_confirm }}"{% endif %}>
+        <svg class="icon" aria-hidden="true"><use href="/static/icons/sprite.svg#activity"></use></svg>
+        <span>{{ t('inbox.analyze_pending') }}</span>
+      </button>
+    </div>
+    <span class="htmx-indicator" aria-hidden="true"></span>
+  </div>
+</section>
+
+<section id="batch-panel" class="batch-panel-slot" aria-live="polite">
+  {% if batch_job %}
+  {% set job = batch_job %}
+  {% include "partials/batch_panel.html" with context %}
+  {% endif %}
+</section>
+
+<section id="inbox-results" class="inbox-results">
+  {% include "partials/inbox_results.html" with context %}
+</section>
+{% endblock %}
+

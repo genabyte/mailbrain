@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ t('preflight.title') }}{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <div>
+    <p class="eyebrow">{{ t('app.demo') }}</p>
+    <h1>{{ t('preflight.title') }}</h1>
+    <p class="muted">{{ t('preflight.subtitle') }}</p>
+  </div>
+</header>
+
+<div class="notice notice--banner">
+  <svg class="icon" aria-hidden="true"><use href="/static/icons/sprite.svg#shield"></use></svg>
+  <span>{{ t('preflight.note_no_network') }}</span>
+</div>
+
+<details class="panel settings-section" open>
+  <summary>
+    <svg class="icon" aria-hidden="true"><use href="/static/icons/sprite.svg#check"></use></svg>
+    <span>{{ t('preflight.title') }}</span>
+  </summary>
+  <p class="notice {{ 'notice--quota' if pending else 'notice--ok' }}">
+    <svg class="icon" aria-hidden="true"><use href="/static/icons/sprite.svg#{{ 'alert' if pending else 'check' }}"></use></svg>
+    <span>{{ t('preflight.summary_pending') if pending else t('preflight.summary_ready') }}</span>
+  </p>
+  <dl class="settings-list preflight-list">
+    {% for item in checks %}
+    <div>
+      <dt>{{ item.label }}</dt>
+      <dd>
+        <span class="status--{{ 'error' if item.status == 'missing' else ('pending' if item.status == 'optional' else 'analyzed') }}">
+          {{ t('preflight.status.' ~ item.status) }}
+        </span>
+        <small>{{ item.detail }}</small>
+      </dd>
+    </div>
+    {% endfor %}
+  </dl>
+</details>
+{% endblock %}

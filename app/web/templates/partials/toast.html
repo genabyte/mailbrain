@@ -1,0 +1,11 @@
+<div id="toast-container" class="toast-container" aria-live="polite" {% if oob|default(false) %}hx-swap-oob="true"{% endif %}>
+  {% if toast_title %}
+  <div class="toast toast--{{ toast_variant|default('success') }}" role="status">
+    <svg class="icon" aria-hidden="true"><use href="/static/icons/sprite.svg#{% if toast_variant|default('success') == 'error' %}alert{% else %}check{% endif %}"></use></svg>
+    <div>
+      <strong>{{ toast_title }}</strong>
+      {% if toast_body %}<p>{{ toast_body }}</p>{% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>

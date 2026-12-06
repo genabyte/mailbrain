@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ t('categories.title') }}{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <div>
+    <p class="eyebrow">{{ t('app.demo') }}</p>
+    <h1>{{ t('categories.title') }}</h1>
+    <p class="muted">{{ t('categories.subtitle') }}</p>
+  </div>
+  <div class="header-badge">
+    <svg class="icon" aria-hidden="true"><use href="/static/icons/sprite.svg#tag"></use></svg>
+    <span>{{ category_counts|length }}</span>
+  </div>
+</header>
+
+<div class="notice notice--banner">
+  <svg class="icon" aria-hidden="true"><use href="/static/icons/sprite.svg#info"></use></svg>
+  <span>{{ t('categories.custom_hint') }}</span>
+</div>
+
+<section class="category-grid">
+  {% for item in category_counts %}
+  <article class="panel category-card">
+    <div class="category-card__head">
+      <span class="legend-dot cat-{{ item.category.value }}" aria-hidden="true"></span>
+      <h2>{{ category_label(item.category) }}</h2>
+      <span class="tag-default">{{ t('categories.default') }}</span>
+    </div>
+    <strong class="category-card__count">{{ t('categories.count', count=item.count) }}</strong>
+    <progress class="progress cat-{{ item.category.value }}" value="{{ item.count }}" max="{{ max_count }}" aria-label="{{ t('categories.count', count=item.count) }}">
+      {{ item.count }}
+    </progress>
+    <code>{{ item.category.value }}</code>
+  </article>
+  {% endfor %}
+</section>
+{% endblock %}

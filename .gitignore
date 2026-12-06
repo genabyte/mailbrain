@@ -1,0 +1,33 @@
+# Entorno y cachés
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Variables de entorno locales (nunca subir .env reales)
+.env
+.env.*
+!.env.example
+
+# Documento interno de planificación (no se publica)
+PROPUESTA_MAILBRAIN.md
+
+# Estado local generado en tiempo de ejecución: bases, claves y logs
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.key
+*.pem
+*.p12
+*.pfx
+*.log
+
+# Evidencia generada por scripts/visual_review.py
+docs/screenshots/
+
+# Sistema
+Thumbs.db
+desktop.ini
+.DS_Store

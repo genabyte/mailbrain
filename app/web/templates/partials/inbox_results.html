@@ -1,0 +1,76 @@
+<div class="result-meta">
+  <span>{{ t('inbox.total', total=page_data.total) }}</span>
+  <span>{{ t('inbox.page', page=page_data.page, total=page_data.total_pages) }}</span>
+</div>
+
+<div class="table-wrap">
+  <table class="inbox-table" aria-label="{{ t('inbox.title') }}">
+    <thead>
+      <tr>
+        <th class="col-check" scope="col">
+          <input class="js-select-all" type="checkbox" aria-label="{{ t('inbox.select_all') }}">
+        </th>
+        <th scope="col">{{ t('inbox.col.sender') }}</th>
+        <th scope="col">{{ t('inbox.col.subject') }}</th>
+        <th scope="col">{{ t('inbox.col.category') }}</th>
+        <th scope="col">{{ t('inbox.col.priority') }}</th>
+        <th scope="col">{{ t('inbox.col.status') }}</th>
+        <th scope="col">{{ t('inbox.col.date') }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in page_data.items %}
+      <tr>
+        <td class="col-check" data-label="#">
+          <input class="js-select" type="checkbox" name="message_id" value="{{ item.id }}" aria-label="{{ t('inbox.selected', count=1) }}: {{ item.subject }}">
+        </td>
+        <td data-label="{{ t('inbox.col.sender') }}">
+          <div class="sender-cell">
+            <span class="avatar" aria-hidden="true">{{ item.sender_name[:1]|upper }}</span>
+            <span>
+              <strong>{{ item.sender_name }}</strong>
+              <small>{{ item.sender_email }}</small>
+            </span>
+          </div>
+        </td>
+        <td data-label="{{ t('inbox.col.subject') }}">
+          <a class="subject-link" href="/messages/{{ item.id }}">{{ item.subject }}</a>
+          <small class="snippet">{{ item.snippet }}</small>
+        </td>
+        <td data-label="{{ t('inbox.col.category') }}">
+          <span class="pill cat-{{ item.category.value }}">{{ category_label(item.category) }}</span>
+        </td>
+        <td data-label="{{ t('inbox.col.priority') }}">
+          <span class="priority prio-{{ item.priority.value }}">
+            <span class="priority-dot" aria-hidden="true"></span>{{ priority_label(item.priority.value) }}
+          </span>
+        </td>
+        <td data-label="{{ t('inbox.col.status') }}">
+          <span class="status status--{{ item.status.value }}">{{ status_label(item.status.value) }}</span>
+        </td>
+        <td data-label="{{ t('inbox.col.date') }}">
+          <time datetime="{{ item.sent_at.isoformat() }}">{{ item.sent_at|format_datetime }}</time>
+        </td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="7" class="empty-state">{{ t('common.no_results') }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="pagination">
+  <button type="button" class="button button--ghost" {% if page_data.page <= 1 %}disabled{% endif %}
+          hx-get="/inbox/results" hx-include="#inbox-filters"
+          hx-vals='{"page": {{ page_data.page - 1 }}}' hx-target="#inbox-results" hx-swap="innerHTML">
+    {{ t('inbox.prev') }}
+  </button>
+  <span class="pagination__info">{{ page_data.start }}–{{ page_data.end }} / {{ page_data.total }}</span>
+  <button type="button" class="button button--ghost" {% if page_data.page >= page_data.total_pages %}disabled{% endif %}
+          hx-get="/inbox/results" hx-include="#inbox-filters"
+          hx-vals='{"page": {{ page_data.page + 1 }}}' hx-target="#inbox-results" hx-swap="innerHTML">
+    {{ t('inbox.next') }}
+  </button>
+</div>
