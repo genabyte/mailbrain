@@ -3,9 +3,7 @@
   "app.tagline": "Automatización inteligente de correo",
   "app.by": "por Genabyte",
   "app.demo": "DEMO LOCAL",
-
   "a11y.skip": "Saltar al contenido principal",
-
   "nav.section.main": "PRINCIPAL",
   "nav.section.system": "SISTEMA",
   "nav.dashboard": "Dashboard",
@@ -14,18 +12,15 @@
   "nav.activity": "Actividad",
   "nav.settings": "Configuración",
   "nav.preflight": "Preflight",
-
   "topbar.search_placeholder": "Buscar correos, remitentes, asuntos…",
   "topbar.search_title": "Buscar en la bandeja de entrada",
   "topbar.menu": "Abrir menú",
   "topbar.demo_notice": "Datos ficticios · sin conexiones reales",
-
   "provider.label": "Procesamiento",
   "provider.mock": "Simulación local",
   "provider.local": "Ollama · local",
   "provider.cloud": "OpenAI · cloud",
   "provider.cloud_warning": "El contenido se envía a un proveedor externo",
-
   "provider.error_title": "No se pudo completar el análisis",
   "provider.error.UNAVAILABLE": "El proveedor no está disponible. Revisa la conexión local o inténtalo de nuevo.",
   "provider.error.AUTH_INVALID": "La autenticación del proveedor no es válida.",
@@ -37,7 +32,6 @@
   "provider.error.API_KEY_MISSING": "Falta la API Key de OpenAI. Configúrala en Ajustes.",
   "analysis.stamp_cloud": "☁ {provider} · cloud · {model}",
   "analysis.stamp_local": "● {provider} · local · {model}",
-
   "quota.label": "Cuota mensual",
   "quota.used": "{used} / {limit} análisis utilizados este mes",
   "quota.remaining": "{remaining} análisis disponibles",
@@ -47,7 +41,6 @@
   "quota.banner_exhausted": "Has agotado la cuota de este mes. Puedes seguir leyendo tu correo; el análisis se reactivará el día 1.",
   "quota.period": "Periodo: {period}",
   "quota.shared_counter": "Contador único para todos los proveedores",
-
   "common.view_all": "Ver todo",
   "common.open": "Abrir",
   "common.analyze": "Analizar",
@@ -64,7 +57,6 @@
   "common.estimated": "Estimación IA",
   "common.mock_result": "Resultado estructurado",
   "common.no_results": "No se han encontrado correos con estos filtros.",
-
   "dashboard.title": "Dashboard",
   "dashboard.subtitle": "Visión general de tu bandeja y del uso de IA.",
   "dashboard.kpi.synced": "Correos sincronizados",
@@ -87,7 +79,6 @@
   "dashboard.engine_model": "Modelo previsto",
   "dashboard.engine_action": "Ver configuración",
   "dashboard.quota_link": "Ver detalle de cuota",
-
   "inbox.title": "Bandeja de entrada",
   "inbox.subtitle": "Revisa, filtra y selecciona correos para analizar.",
   "inbox.search_label": "Buscar",
@@ -122,7 +113,6 @@
   "inbox.prev": "Anterior",
   "inbox.next": "Siguiente",
   "inbox.total": "{total} correos",
-
   "batch.title": "Análisis en bloque",
   "batch.progress": "{processed} de {total} procesados",
   "batch.current": "Analizando correo {current} de {total}…",
@@ -146,11 +136,9 @@
   "batch.error.no_selection": "Selecciona al menos un correo.",
   "batch.error.busy": "Ya hay un lote en curso; se muestra su progreso.",
   "batch.error.not_found": "El lote ya no está disponible.",
-
   "status.pending": "Sin analizar",
   "status.analyzed": "Analizado",
   "status.error": "Error",
-
   "category.comercial": "Comercial",
   "category.ventas": "Ventas",
   "category.pedido": "Pedido",
@@ -162,11 +150,9 @@
   "category.informativo": "Informativo",
   "category.spam": "Spam",
   "category.otros": "Otros",
-
   "priority.alta": "Alta",
   "priority.media": "Media",
   "priority.baja": "Baja",
-
   "message.title": "Detalle del correo",
   "message.to": "Para",
   "message.from": "De",
@@ -198,20 +184,32 @@
   "extract.references": "Referencias",
   "extract.deadlines": "Fechas límite",
   "extract.requested_actions": "Acciones solicitadas",
-
+  "export.download": "Descargar",
+  "export.title": "Datos extraídos - MailBrain",
+  "export.field": "Campo",
+  "export.value": "Valor",
+  "export.field.id": "ID mensaje",
+  "export.field.subject": "Asunto",
+  "export.field.provider": "Proveedor IA",
+  "export.field.model": "Modelo",
+  "export.format.json": "JSON (integración)",
+  "export.format.csv": "CSV (Excel)",
+  "export.format.xlsx": "Excel (.xlsx)",
+  "export.format.pdf": "PDF (informe)",
+  "export.format.docx": "Word (.docx)",
+  "export.format.md": "Markdown (.md)",
+  "export.format.vcf": "vCard (contacto)",
   "message.action.confirmar_pedido": "Confirmar pedido",
   "message.action.responder": "Responder",
   "message.action.revisar_incidencia": "Revisar incidencia",
   "message.action.enviar_documentacion": "Enviar documentación",
   "message.action.realizar_pago": "Realizar pago",
   "message.action.solicitar_informacion": "Solicitar información",
-
   "categories.title": "Categorías",
   "categories.subtitle": "Taxonomía inicial preparada para personalización futura.",
   "categories.count": "{count} correos",
   "categories.default": "Predeterminada",
   "categories.custom_hint": "La personalización de categorías llegará en una versión posterior de Genabyte.",
-
   "activity.title": "Actividad",
   "activity.subtitle": "Historial de eventos de la demo.",
   "activity.event.analyze": "Análisis simulado generado",
@@ -223,7 +221,6 @@
   "activity.event.consent_granted": "Consentimiento cloud concedido",
   "activity.event.consent_revoked": "Consentimiento cloud revocado",
   "activity.no_pii": "Los eventos no incluyen contenido de correos.",
-
   "settings.title": "Configuración",
   "settings.subtitle": "Valores de demostración. Las conexiones reales se activarán en fases posteriores.",
   "settings.tab.mail": "Correo",
@@ -345,7 +342,6 @@
   "settings.privacy.items": "Local por defecto · Cloud solo con consentimiento explícito · Sin adjuntos descargados · Sin acciones sobre el buzón · API Keys cifradas",
   "settings.test_connection": "Probar conexión",
   "settings.status.phase": "Disponible en una fase posterior",
-
   "preflight.title": "Preflight",
   "preflight.subtitle": "Comprobación local de la demo. Nunca contacta con proveedores externos.",
   "preflight.summary_ready": "La demo está lista para usar.",
@@ -379,7 +375,6 @@
   "preflight.openai_missing": "Sin API Key; OpenAI queda desactivado.",
   "preflight.check.security": "Seguridad local",
   "preflight.security_ok": "Host allowlist, CSRF, CSP y cabeceras activos.",
-
   "toast.analysis_title": "Análisis completado",
   "toast.analysis_body": "Resultado generado con el proveedor indicado. La cuota de demo se ha actualizado.",
   "toast.quota_title": "Cuota agotada",

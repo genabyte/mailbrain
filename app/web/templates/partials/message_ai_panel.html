@@ -50,7 +50,25 @@
     </section>
 
     <section class="ai-block">
-      <h3>{{ t('message.extracted') }}</h3>
+      <div class="ai-block__header">
+        <h3>{{ t('message.extracted') }}</h3>
+        {% if export_formats %}
+        <details class="export-menu">
+          <summary class="button button--ghost button--small export-menu__trigger">
+            <svg class="icon" aria-hidden="true"><use href="/static/icons/sprite.svg#download"></use></svg>
+            {{ t('export.download') }}
+          </summary>
+          <div class="export-menu__panel">
+            {% for fmt in export_formats %}
+            <a class="export-menu__item" href="/messages/{{ message.id }}/export/{{ fmt }}" download>
+              <span class="export-menu__ext">{{ fmt|upper }}</span>
+              <span class="export-menu__label">{{ t('export.format.' ~ fmt) }}</span>
+            </a>
+            {% endfor %}
+          </div>
+        </details>
+        {% endif %}
+      </div>
       <dl class="data-grid">
         {{ data_field(t('extract.name'), analysis.extracted.name) }}
         {{ data_field(t('extract.company'), analysis.extracted.company) }}

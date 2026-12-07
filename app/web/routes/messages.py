@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Form, HTTPException, Request
+from fastapi.responses import Response
 
 from app.ai.base import ProviderError
 from app.config import Settings
@@ -11,6 +12,7 @@ from app.i18n import t
 from app.schemas.ai import AnalysisResult
 from app.services.analysis import AnalysisService
 from app.services.batch_analysis import BatchAnalysisService, BatchBusy
+from app.services.export import FORMATS, content_disposition, export_message
 from app.services.message_service import MessageNotFound, MessageRepository
 from app.web.context import render_fragment, render_page
 from app.web.deps import (
@@ -62,6 +64,30 @@ def message_detail(
         message=message,
         result=None,
         analysis_provider=_analysis_provider_view(message),
+        export_formats=FORMATS,
+    )
+
+
+@router.get("/messages/{message_id}/export/{fmt}", name="message-export")
+def export_message_data(
+    message_id: str,
+    fmt: str,
+    messages: MessageRepository = Depends(get_message_repository),
+):
+    message = messages.get(message_id)
+    if message is None:
+        raise HTTPException(status_code=404, detail="message_not_found")
+    if message.analysis is None:
+        raise HTTPException(status_code=404, detail="analysis_not_found")
+    try:
+        payload = export_message(message, fmt)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail="export_format_not_found") from exc
+
+    return Response(
+        content=payload.content,
+        media_type=payload.media_type,
+        headers={"Content-Disposition": content_disposition(message, payload.extension)},
     )
 
 
@@ -116,6 +142,7 @@ def analyze_message(
         settings=settings,
         provider=active_provider,
         analysis_provider=_analysis_provider_view(updated or message, result=result),
+        export_formats=FORMATS,
         toast_title=t("toast.analysis_title"),
         toast_body=t("toast.analysis_body"),
     )

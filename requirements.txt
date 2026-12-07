@@ -1,5 +1,5 @@
-# MailBrain — dependencias de la Fase 3 (UI, persistencia y proveedores de IA)
-# Los clientes de correo reales se incorporarán en fases posteriores.
+﻿# MailBrain �?" dependencias de la Fase 3 (UI, persistencia y proveedores de IA)
+# Los clientes de correo reales se incorporarǭn en fases posteriores.
 
 fastapi==0.165.0
 uvicorn==0.54.0
@@ -22,14 +22,19 @@ imapclient==4.3.0
 # Correo (Fase 5): Microsoft Graph con Public Client + PKCE
 msal==1.39.0
 
-# Pruebas (TestClient). httpx2 evita el aviso de deprecación de Starlette >= 1.10.
+# Exportaci��n de datos extra��dos (demo)
+python-docx==1.2.0
+reportlab==5.1.3
+openpyxl==3.1.5
+
+# Pruebas (TestClient). httpx2 evita el aviso de deprecaci��n de Starlette >= 1.10.
 pytest==9.2.0
 httpx2==2.16.2
 
-# Calidad de código
+# Calidad de c��digo
 ruff==0.17.6
 pip-audit==2.10.1
 
-# Revisión visual (Fase 7): los binarios de Chromium se instalan con
+# Revisi��n visual (Fase 7): los binarios de Chromium se instalan con
 # `python -m playwright install chromium`.
 playwright==1.65.2
